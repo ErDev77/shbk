@@ -18,7 +18,7 @@ export default function BrandLogo({ className = '' }: BrandLogoProps) {
 				width={180}
 				height={42}
 				priority
-				className='block h-9 w-auto'
+				className='block h-26 w-auto'
 			/>
 		</Link>
 	)

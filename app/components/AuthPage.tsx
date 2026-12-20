@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import ThemeToggle from './ThemeToggle'
+import BrandLogo from './BrandLogo'
 
 type AuthPageProps = {
 	mode: 'login' | 'register'
@@ -23,18 +23,12 @@ export default function AuthPage({ mode }: AuthPageProps) {
 	return (
 		<main className='min-h-screen bg-bg text-tx'>
 			<header className='mx-auto flex h-[72px] max-w-[1120px] items-center justify-between border-b border-bd px-6 md:px-8'>
-				<Link href='/' className='flex items-center gap-2.5 text-lg font-bold'>
-					<span className='inline-flex size-7 items-center justify-center rounded-md bg-tx text-xs text-bg'>
-						SB
-					</span>
-					SheetBake
-				</Link>
+				<BrandLogo className='fade-up' />
 
 				<div className='flex items-center gap-4 text-sm text-mut'>
 					<Link href='/' className='hover:text-tx'>
 						Back to site
 					</Link>
-					<ThemeToggle />
 				</div>
 			</header>
 
@@ -200,10 +194,6 @@ export default function AuthPage({ mode }: AuthPageProps) {
 					>
 						Or try the converter without an account
 					</Link>
-
-					<p className='mt-6 text-center text-xs text-mut'>
-						Account authentication is not connected yet.
-					</p>
 				</section>
 			</div>
 		</main>
