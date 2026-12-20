@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Reveal from './components/Reveal'
 import SplitText from './components/SplitText'
 import ThemeToggle from './components/ThemeToggle'
+import BrandLogo from './components/BrandLogo'
 
 const before = [
 	['BR-2041', 'Brake pad set front', '18.40', '120', ''],
@@ -83,30 +84,23 @@ const plans = [
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 const i = (n: number) => ({ '--i': n }) as CSSProperties
 
-const th = 'bg-bg2 px-4 py-2 text-left font-medium text-mut'
-const td = 'whitespace-nowrap border-t border-bd px-4 py-2'
+const th =
+	'whitespace-nowrap bg-bg2 px-3 py-2 text-left font-medium text-mut sm:px-4'
+const td = 'whitespace-nowrap border-t border-bd px-3 py-2 sm:px-4'
 
 export default function Home() {
 	return (
 		<>
-			<header className='mx-auto flex h-18 max-w-[1120px] items-center justify-between border-b border-bd px-6 md:px-8'>
-				<Link
-					href='/'
-					className='fade-up flex items-center gap-2.5 text-lg font-bold'
-				>
-					<span className='inline-flex size-7 items-center justify-center rounded-md bg-tx text-xs text-bg'>
-						SB
-					</span>
-					SheetBake
-				</Link>
+			<header className='mx-auto flex h-18 max-w-[1120px] items-center justify-between border-b border-bd px-4 sm:px-6 md:px-8'>
+				<BrandLogo className='fade-up' />
 				<nav
-					className='fade-up flex items-center gap-4 text-[15px] text-mut md:gap-6'
+					className='fade-up flex items-center gap-3 text-[15px] text-mut sm:gap-4 md:gap-6'
 					style={d(100)}
 				>
 					<a href='#how' className='hidden hover:text-tx sm:block'>
 						Tools
 					</a>
-					<a href='#pricing' className='hover:text-tx'>
+					<a href='#pricing' className='hidden hover:text-tx min-[420px]:block'>
 						Pricing
 					</a>
 					<a href='#' className='hidden hover:text-tx sm:block'>
@@ -119,8 +113,8 @@ export default function Home() {
 				</nav>
 			</header>
 
-			<section className='mx-auto max-w-[1120px] px-6 pb-16 pt-14 md:px-8 md:pt-20'>
-				<h1 className='max-w-[820px] text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl'>
+			<section className='mx-auto max-w-[1120px] px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 md:px-8 md:pt-20'>
+				<h1 className='max-w-[820px] text-[2rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl'>
 					<SplitText text='Turn messy supplier price lists into store-ready CSVs in 10 seconds.' />
 				</h1>
 				<p
@@ -130,7 +124,10 @@ export default function Home() {
 					Save your cleanup and markup rules as a recipe. Next week, drop in the
 					new file and apply it. Processed 100% locally in your browser.
 				</p>
-				<div className='fade-up mt-8 flex flex-wrap gap-3' style={d(1050)}>
+				<div
+					className='fade-up mt-8 flex flex-col gap-3 sm:flex-row'
+					style={d(1050)}
+				>
 					<Link href='/app' className='btn'>
 						Try free, no signup needed
 					</Link>
@@ -141,7 +138,7 @@ export default function Home() {
 				<Link
 					href='/app'
 					style={d(1200)}
-					className='fade-up mt-9 flex items-center gap-3.5 rounded-[10px] border-[1.5px] border-dashed border-mut bg-bg2 px-6 py-5 text-mut transition-colors hover:border-ac'
+					className='fade-up mt-9 flex items-center gap-3.5 rounded-[10px] border-[1.5px] border-dashed border-mut bg-bg2 px-4 py-4 sm:px-6 sm:py-5 text-mut transition-colors hover:border-ac'
 				>
 					<svg
 						width='20'
@@ -161,9 +158,9 @@ export default function Home() {
 				</Link>
 			</section>
 
-			<section id='how' className='border-y border-bd bg-bg2 py-16'>
-				<Reveal className='mx-auto max-w-[1120px] px-6 md:px-8'>
-					<h2 className='text-3xl font-bold tracking-tight'>
+			<section id='how' className='border-y border-bd bg-bg2 py-12 sm:py-16'>
+				<Reveal className='mx-auto max-w-[1120px] px-4 sm:px-6 md:px-8'>
+					<h2 className='text-2xl font-bold tracking-tight sm:text-3xl'>
 						One recipe turns the left file into the right one.
 					</h2>
 					<div className='mt-5 flex flex-wrap gap-2'>
@@ -178,7 +175,7 @@ export default function Home() {
 							</span>
 						))}
 					</div>
-					<div className='mt-8 grid gap-6 md:grid-cols-2'>
+					<div className='mt-8 grid gap-6 lg:grid-cols-2'>
 						<div className='overflow-hidden rounded-[10px] border border-bd bg-bg'>
 							<div className='flex justify-between bg-bg2 px-4 py-3 text-sm font-semibold'>
 								acme_wholesale_q4.xlsx{' '}
@@ -252,9 +249,9 @@ export default function Home() {
 				</Reveal>
 			</section>
 
-			<section className='mx-auto max-w-[1120px] px-6 py-16 md:px-8'>
+			<section className='mx-auto max-w-[1120px] px-4 py-12 sm:px-6 sm:py-16 md:px-8'>
 				<Reveal>
-					<h2 className='text-3xl font-bold tracking-tight'>
+					<h2 className='text-2xl font-bold tracking-tight sm:text-3xl'>
 						Three steps, then it is a weekly habit.
 					</h2>
 					<div className='mt-8 grid border-t border-tx md:grid-cols-3'>
@@ -271,9 +268,9 @@ export default function Home() {
 				</Reveal>
 			</section>
 
-			<section className='bg-tx py-16 text-bg'>
-				<Reveal className='mx-auto max-w-[1120px] px-6 md:px-8'>
-					<h2 className='max-w-[640px] text-3xl font-bold tracking-tight'>
+			<section className='bg-tx py-12 text-bg sm:py-16'>
+				<Reveal className='mx-auto max-w-[1120px] px-4 sm:px-6 md:px-8'>
+					<h2 className='max-w-[640px] text-2xl font-bold tracking-tight sm:text-3xl'>
 						Your supplier prices never leave your browser.
 					</h2>
 					<p className='mt-4 max-w-[600px] text-lg text-bg/70'>
@@ -285,10 +282,10 @@ export default function Home() {
 
 			<section
 				id='pricing'
-				className='mx-auto max-w-[1120px] px-6 py-16 md:px-8'
+				className='mx-auto max-w-[1120px] px-4 py-12 sm:px-6 sm:py-16 md:px-8'
 			>
 				<Reveal>
-					<h2 className='text-3xl font-bold tracking-tight'>
+					<h2 className='text-2xl font-bold tracking-tight sm:text-3xl'>
 						Pricing that pays for itself in one update.
 					</h2>
 					<div className='mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
@@ -329,7 +326,7 @@ export default function Home() {
 				</Reveal>
 			</section>
 
-			<footer className='mx-auto flex max-w-[1120px] justify-between border-t border-bd px-6 py-7 text-sm text-mut md:px-8'>
+			<footer className='mx-auto flex max-w-[1120px] flex-col gap-2 border-t border-bd px-4 py-7 text-sm sm:px-6 text-mut sm:flex-row sm:justify-between md:px-8'>
 				<span>SheetBake</span>
 				<span>Privacy · Terms · Contact</span>
 			</footer>

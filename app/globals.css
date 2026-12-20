@@ -14,7 +14,6 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
   :root[data-theme="dark"] {
   --bg: #0a0a0a;
   --bg2: #141414;
@@ -25,7 +24,7 @@
   --warn: #fbbf24;
   color-scheme: dark;
 }
-}
+
 
 @theme inline {
   --color-bg: var(--bg);
@@ -44,7 +43,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-btn px-[18px] text-[15px] font-semibold text-white hover:bg-btnh;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-btn px-[18px] text-[15px] font-semibold text-white hover:bg-btnh;
   }
   .btn-ghost {
     @apply border border-bd bg-bg text-tx hover:bg-bg2;
