@@ -213,6 +213,8 @@ export default function Converter() {
 
 	return (
 		<div
+			data-theme-scope='app'
+			data-theme='light'
 			onDragOver={e => {
 				e.preventDefault()
 				setDragging(true)
@@ -221,7 +223,7 @@ export default function Converter() {
 				if (!e.relatedTarget) setDragging(false)
 			}}
 			onDrop={onDrop}
-			className='min-h-screen'
+			className='app-theme min-h-screen bg-bg text-tx'
 		>
 			<header className='flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-bd px-4 py-3 sm:px-5'>
 				<Link

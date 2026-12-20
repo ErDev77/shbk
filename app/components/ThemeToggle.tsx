@@ -8,22 +8,41 @@ export default function ThemeToggle() {
 	const [theme, setTheme] = useState<Theme>('light')
 
 	useEffect(() => {
-		setTheme(
-			document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+		const appRoot = document.querySelector<HTMLElement>(
+			'[data-theme-scope="app"]',
 		)
+
+		let savedTheme: Theme = 'light'
+
+		try {
+			savedTheme =
+				window.localStorage.getItem('sb-app-theme') === 'dark'
+					? 'dark'
+					: 'light'
+		} catch {}
+
+		if (appRoot) appRoot.dataset.theme = savedTheme
+		setTheme(savedTheme)
 	}, [])
 
-	function toggle() {
-		const next: Theme = theme === 'dark' ? 'light' : 'dark'
-		const root = document.documentElement
-		root.classList.add('theme-anim') // smooth color fade, removed right after
-		root.dataset.theme = next
-		try {
-			localStorage.setItem('sb-theme', next)
-		} catch {}
-		setTheme(next)
-		window.setTimeout(() => root.classList.remove('theme-anim'), 400)
-	}
+function toggle() {
+	const appRoot = document.querySelector<HTMLElement>(
+		'[data-theme-scope="app"]',
+	)
+	if (!appRoot) return
+
+	const next: Theme = theme === 'dark' ? 'light' : 'dark'
+
+	appRoot.classList.add('theme-anim')
+	appRoot.dataset.theme = next
+
+	try {
+		window.localStorage.setItem('sb-app-theme', next)
+	} catch {}
+
+	setTheme(next)
+	window.setTimeout(() => appRoot.classList.remove('theme-anim'), 400)
+}
 
 	const dark = theme === 'dark'
 	return (

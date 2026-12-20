@@ -14,7 +14,7 @@
   color-scheme: light;
 }
 
-  :root[data-theme="dark"] {
+.app-theme[data-theme="dark"] {
   --bg: #0a0a0a;
   --bg2: #141414;
   --tx: #fafafa;

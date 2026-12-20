@@ -2,9 +2,8 @@ import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import Reveal from './components/Reveal'
 import SplitText from './components/SplitText'
-import ThemeToggle from './components/ThemeToggle'
 import BrandLogo from './components/BrandLogo'
-
+import SiteFooter from './components/SiteFooter'
 const before = [
 	['BR-2041', 'Brake pad set front', '18.40', '120', ''],
 	['BR-2042', 'Brake pad set rear', '16.10', '0', 'off'],
@@ -106,7 +105,6 @@ export default function Home() {
 					<a href='#' className='hidden hover:text-tx sm:block'>
 						Login
 					</a>
-					<ThemeToggle />
 					<Link href='/app' className='btn'>
 						Open App
 					</Link>
@@ -326,10 +324,25 @@ export default function Home() {
 				</Reveal>
 			</section>
 
-			<footer className='mx-auto flex max-w-[1120px] flex-col gap-2 border-t border-bd px-4 py-7 text-sm sm:px-6 text-mut sm:flex-row sm:justify-between md:px-8'>
-				<span>SheetBake</span>
-				<span>Privacy · Terms · Contact</span>
-			</footer>
+			<SiteFooter
+				socials={[
+					{
+						label: 'X',
+						platform: 'x',
+						href: 'https://x.com/your-handle',
+					},
+					{
+						label: 'Instagram',
+						platform: 'instagram',
+						href: 'https://www.instagram.com/your-handle/',
+					},
+					{
+						label: 'LinkedIn',
+						platform: 'linkedin',
+						href: 'https://www.linkedin.com/company/your-company/',
+					},
+				]}
+			/>
 		</>
 	)
 }
