@@ -7,11 +7,19 @@ import CookieBanner from './components/CookieBanner'
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: "SheetBake: turn messy supplier price lists into store-ready CSVs",
-  description:
-    "Save your cleanup and markup rules as a recipe. Processed 100% locally in your browser.",
-};
-
+	title: 'SheetBake: turn messy supplier price lists into store-ready CSVs',
+	description:
+		'Save your cleanup and markup rules as a recipe. Processed 100% locally in your browser.',
+	manifest: '/site.webmanifest',
+	icons: {
+		icon: [
+			{ url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+			{ url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+		],
+		shortcut: '/favicon.ico',
+		apple: '/apple-touch-icon.png', // 180×180 px
+	},
+}
 // Runs before first paint: light by default, dark only if the visitor chose it.
 const themeScript = `try{var t=localStorage.getItem("sb-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`;
 

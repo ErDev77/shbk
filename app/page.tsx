@@ -4,6 +4,9 @@ import Reveal from './components/Reveal'
 import SplitText from './components/SplitText'
 import BrandLogo from './components/BrandLogo'
 import SiteFooter from './components/SiteFooter'
+import HeroBeforeAfter from './components/HeroBeforeAfter'
+
+
 const before = [
 	['BR-2041', 'Brake pad set front', '18.40', '120', ''],
 	['BR-2042', 'Brake pad set rear', '16.10', '0', 'off'],
@@ -111,49 +114,66 @@ export default function Home() {
 				</nav>
 			</header>
 
-			<section className='mx-auto max-w-[1120px] px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 md:px-8 md:pt-20'>
-				<h1 className='max-w-[820px] text-[2rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl'>
-					<SplitText text='Turn messy supplier price lists into store-ready CSVs in 10 seconds.' />
-				</h1>
-				<p
-					className='fade-up mt-5 max-w-[640px] text-lg text-mut md:text-xl'
-					style={d(900)}
-				>
-					Save your cleanup and markup rules as a recipe. Next week, drop in the
-					new file and apply it. Processed 100% locally in your browser.
-				</p>
+			<section className='hero-showcase relative isolate overflow-hidden'>
 				<div
-					className='fade-up mt-8 flex flex-col gap-3 sm:flex-row'
-					style={d(1050)}
-				>
-					<Link href='/app' className='btn'>
-						Try free, no signup needed
-					</Link>
-					<Link href='/app?sample=1' className='btn btn-ghost'>
-						Try with a sample file
+					aria-hidden='true'
+					className='hero-showcase-grid pointer-events-none absolute inset-0'
+				/>
+				<div
+					aria-hidden='true'
+					className='hero-showcase-glow pointer-events-none absolute -right-20 -top-12 h-[420px] w-[420px] sm:h-[560px] sm:w-[560px]'
+				/>
+
+				<div className='relative z-10 mx-auto max-w-[1120px] px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 md:px-8 md:pt-16'>
+					<div className='grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12'>
+						<div>
+							<h1 className='max-w-[720px] text-[2rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.25rem]'>
+								<SplitText text='Turn messy supplier price lists into store-ready CSVs in 10 seconds.' />
+							</h1>
+
+							<p className='fade-up mt-5 max-w-[640px] text-lg text-mut md:text-xl'>
+								Save your cleanup and markup rules as a recipe. Next week, drop
+								in the new file and apply it. Processed 100% locally in your
+								browser.
+							</p>
+
+							<div className='fade-up mt-8 flex flex-col gap-3 min-[480px]:flex-row'>
+								<Link href='/app' className='btn'>
+									Try free, no signup needed
+								</Link>
+								<Link href='/app?sample=1' className='btn btn-ghost'>
+									Try with a sample file
+								</Link>
+							</div>
+						</div>
+
+						<div className='fade-up'>
+							<HeroBeforeAfter />
+						</div>
+					</div>
+
+					<Link
+						href='/app'
+						className='fade-up mt-8 flex items-center gap-3.5 rounded-[10px] border-[1.5px] border-dashed border-mut bg-bg/90 px-4 py-4 text-mut backdrop-blur-sm transition-colors hover:border-ac sm:px-6 sm:py-5'
+					>
+						<svg
+							width='20'
+							height='20'
+							viewBox='0 0 24 24'
+							fill='none'
+							stroke='currentColor'
+							strokeWidth='2'
+							aria-hidden='true'
+						>
+							<path d='M12 16V4M6 10l6-6 6 6M4 20h16' />
+						</svg>
+						<span>
+							<b className='font-semibold text-tx'>Drag and drop</b> your
+							supplier .CSV or .XLSX file here. Preview the first 20 rows
+							instantly.
+						</span>
 					</Link>
 				</div>
-				<Link
-					href='/app'
-					style={d(1200)}
-					className='fade-up mt-9 flex items-center gap-3.5 rounded-[10px] border-[1.5px] border-dashed border-mut bg-bg2 px-4 py-4 sm:px-6 sm:py-5 text-mut transition-colors hover:border-ac'
-				>
-					<svg
-						width='20'
-						height='20'
-						viewBox='0 0 24 24'
-						fill='none'
-						stroke='currentColor'
-						strokeWidth='2'
-						aria-hidden='true'
-					>
-						<path d='M12 16V4M6 10l6-6 6 6M4 20h16' />
-					</svg>
-					<span>
-						<b className='font-semibold text-tx'>Drag and drop</b> your supplier
-						.CSV or .XLSX file here. Preview the first 20 rows instantly.
-					</span>
-				</Link>
 			</section>
 
 			<section id='how' className='border-y border-bd bg-bg2 py-12 sm:py-16'>
