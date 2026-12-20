@@ -1,144 +1,148 @@
-export type Row = string[];
-export type Cols = [number, number, number, number]; // sku, title, cost, qty
-export type Rounding = "99" | "0" | "n";
+export type Row = string[]
+export type Rounding = '99' | '95' | '50' | 'whole' | 'up' | 'down' | 'two'
+export type DuplicateStrategy = 'first' | 'cheapest' | 'highest' | 'sum'
 
-export type Rules = {
-  skip: number;
-  cols: Cols;
-  rate: number;
-  markup: number;
-  rounding: Rounding;
-  dropZero: boolean;
-  dropDup: boolean;
-};
-
-export type OutRow = { sku: string; title: string; price: number; qty: number };
-
-export const SAMPLE = `ACME WHOLESALE price list Q4
-Item#,Description,Cost EUR,Qty
-BR-2041,Brake pad set front,18.40,120
-BR-2042,Brake pad set rear,16.10,0
-FL-1100,Oil filter,4.25,340
-FL-1100,Oil filter,4.25,340
-SP-3307,"Spark plug, 4 pcs",9.80,85
-WP-0912,Wiper blade 22in,"6,90",210
-AF-5521,Air filter,11.20,64
-CB-7710,Brake cleaner 500ml,5.60,0
-BT-0033,Car battery 60Ah,71.50,18
-LB-2201,Headlight bulb H7,3.90,400`;
-
-/** Small CSV parser: quotes, escaped quotes, auto-detects , ; or tab. */
-export function parseCsv(text: string): Row[] {
-  const head = text.split(/\r?\n/).slice(0, 5).join("\n");
-  const delim = [",", ";", "\t"]
-    .map((d) => [d, head.split(d).length] as const)
-    .sort((a, b) => b[1] - a[1])[0][0];
-
-  const rows: Row[] = [];
-  let row: string[] = [];
-  let cell = "";
-  let quoted = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"';
-          i++;
-        } else quoted = false;
-      } else cell += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === delim) {
-      row.push(cell);
-      cell = "";
-    } else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = "";
-    } else cell += ch;
-  }
-  if (cell || row.length) {
-    row.push(cell);
-    rows.push(row);
-  }
-  return rows.filter((r) => r.some((c) => c.trim() !== ""));
+export function detectDelimiter(text: string): string {
+	const sample = text.split(/\r?\n/).slice(0, 12)
+	const candidates = [',', ';', '\t']
+	const score = (delimiter: string) => {
+		const counts = sample
+			.filter(line => line.trim())
+			.map(line => {
+				let quoted = false
+				let count = 0
+				for (let index = 0; index < line.length; index++) {
+					const char = line[index]
+					if (char === '"') {
+						if (quoted && line[index + 1] === '"') index++
+						else quoted = !quoted
+					} else if (char === delimiter && !quoted) count++
+				}
+				return count
+			})
+		const nonZero = counts.filter(count => count > 0)
+		if (!nonZero.length) return 0
+		const average =
+			nonZero.reduce((sum, count) => sum + count, 0) / nonZero.length
+		const consistency =
+			nonZero.filter(count => count === nonZero[0]).length / nonZero.length
+		return average * consistency
+	}
+	return candidates.sort((a, b) => score(b) - score(a))[0]
 }
 
-/** "6,90" -> 6.9, "1,200.50" -> 1200.5, "$12" -> 12 */
-export function num(value: string | undefined): number {
-  let s = (value ?? "").replace(/[^\d,.\-]/g, "");
-  if (s.includes(",") && !s.includes(".")) s = s.replace(",", ".");
-  else s = s.replace(/,/g, "");
-  const n = parseFloat(s);
-  return Number.isNaN(n) ? 0 : n;
+export function parseCsv(
+	text: string,
+	delimiter = detectDelimiter(text),
+): Row[] {
+	const rows: Row[] = []
+	let row: string[] = []
+	let cell = ''
+	let quoted = false
+
+	for (let index = 0; index < text.length; index++) {
+		const char = text[index]
+
+		if (quoted) {
+			if (char === '"' && text[index + 1] === '"') {
+				cell += '"'
+				index++
+			} else if (char === '"') {
+				quoted = false
+			} else {
+				cell += char
+			}
+			continue
+		}
+
+		if (char === '"') quoted = true
+		else if (char === delimiter) {
+			row.push(cell)
+			cell = ''
+		} else if (char === '\n' || char === '\r') {
+			if (char === '\r' && text[index + 1] === '\n') index++
+			row.push(cell)
+			rows.push(row)
+			row = []
+			cell = ''
+		} else {
+			cell += char
+		}
+	}
+
+	if (cell || row.length) {
+		row.push(cell)
+		rows.push(row)
+	}
+
+	return rows.filter(row => row.some(value => value.trim() !== ''))
 }
 
-export function roundPrice(x: number, mode: Rounding): number {
-  if (mode === "99") {
-    let p = Math.ceil(x) - 0.01;
-    if (p < x) p += 1;
-    return p;
-  }
-  if (mode === "0") return Math.round(x);
-  return Math.round(x * 100) / 100;
-}
-
-/** Index of the first row that looks like a table header (3+ filled cells). */
 export function firstDataRow(rows: Row[]): number {
-  const i = rows.findIndex((r) => r.filter((c) => c.trim()).length >= 3);
-  return Math.max(0, i);
+	const found = rows.findIndex(
+		row => row.filter(cell => cell.trim()).length >= 2,
+	)
+	return Math.max(0, found)
 }
 
-export function guessCols(header: string[]): Cols {
-  const patterns = [
-    /sku|item|code|art|part/i,
-    /desc|name|title|product/i,
-    /cost|price|eur|usd|wholesale/i,
-    /qty|stock|quant|inv/i,
-  ];
-  return patterns.map((rx, k) => {
-    const i = header.findIndex((h) => rx.test(h));
-    return i >= 0 ? i : Math.max(0, Math.min(k, header.length - 1));
-  }) as Cols;
+export function guessCols(header: string[]): [number, number, number, number] {
+	const patterns = [
+		/sku|item|code|art|part|id/i,
+		/desc|name|title|product|model/i,
+		/cost|price|eur|usd|wholesale|buy/i,
+		/qty|stock|quant|inventory|amount/i,
+	]
+	return patterns.map((pattern, index) => {
+		const found = header.findIndex(value => pattern.test(value))
+		return found >= 0 ? found : Math.max(0, Math.min(index, header.length - 1))
+	}) as [number, number, number, number]
 }
 
-export function applyRules(rows: Row[], r: Rules) {
-  const out: OutRow[] = [];
-  const seen = new Set<string>();
-  let zero = 0;
-  let dup = 0;
+export function num(value: string | number | undefined): number {
+	if (typeof value === 'number') return Number.isFinite(value) ? value : 0
+	let text = (value ?? '').trim().replace(/[\s\u00a0\u202f]/g, '')
+	text = text.replace(/[^0-9,\.\-+]/g, '')
+	if (!text) return 0
 
-  for (const row of rows.slice(r.skip + 1)) {
-    const sku = (row[r.cols[0]] ?? "").trim();
-    const qty = Math.round(num(row[r.cols[3]]));
-    if (r.dropZero && qty <= 0) {
-      zero++;
-      continue;
-    }
-    if (r.dropDup && sku && seen.has(sku)) {
-      dup++;
-      continue;
-    }
-    seen.add(sku);
-    out.push({
-      sku,
-      title: (row[r.cols[1]] ?? "").trim(),
-      price: roundPrice(num(row[r.cols[2]]) * r.rate * (1 + r.markup / 100), r.rounding),
-      qty,
-    });
-  }
-  return { out, zero, dup };
+	const comma = text.lastIndexOf(',')
+	const dot = text.lastIndexOf('.')
+	if (comma >= 0 && dot >= 0) {
+		if (comma > dot) text = text.replace(/\./g, '').replace(',', '.')
+		else text = text.replace(/,/g, '')
+	} else if (comma >= 0) {
+		const decimals = text.length - comma - 1
+		text =
+			decimals > 0 && decimals <= 2
+				? text.replace(',', '.')
+				: text.replace(/,/g, '')
+	} else if ((text.match(/\./g) ?? []).length > 1) {
+		const last = text.lastIndexOf('.')
+		text = text.slice(0, last).replace(/\./g, '') + text.slice(last)
+	}
+
+	const number = Number.parseFloat(text)
+	return Number.isFinite(number) ? number : 0
 }
 
-const cell = (v: string | number) => {
-  const s = String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
+export function roundPrice(value: number, mode: Rounding): number {
+	if (!Number.isFinite(value)) return 0
+	if (mode === 'whole') return Math.round(value)
+	if (mode === 'up') return Math.ceil(value * 100) / 100
+	if (mode === 'down') return Math.floor(value * 100) / 100
+	if (mode === 'two') return Math.round(value * 100) / 100
 
-export function toCsv(out: OutRow[]): string {
-  const head = "Variant SKU,Title,Variant Price,Variant Inventory Qty";
-  return [head, ...out.map((r) => [r.sku, r.title, r.price.toFixed(2), r.qty].map(cell).join(","))].join("\n");
+	const ending = mode === '99' ? 0.99 : mode === '95' ? 0.95 : 0.5
+	let rounded = Math.floor(value) + ending
+	if (rounded < value) rounded += 1
+	return Math.round(rounded * 100) / 100
+}
+
+export function toCsv(rows: (string | number)[][], delimiter = ','): string {
+	const cell = (value: string | number) => {
+		const text = String(value ?? '')
+		return text.includes(delimiter) || /["\r\n]/.test(text)
+			? `"${text.replace(/"/g, '""')}"`
+			: text
+	}
+	return rows.map(row => row.map(cell).join(delimiter)).join('\r\n')
 }
